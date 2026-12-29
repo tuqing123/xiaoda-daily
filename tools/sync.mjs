@@ -67,17 +67,17 @@ async function fromFeeds(previous){
 }
 function html(data){
   const payload=JSON.stringify(data).replaceAll('<','\\u003c')
-  return '<!doctype html>\n<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><meta name="description" content="每天速读 AI 交通和人工智能领域的新进展，查看原文与团队讨论问题。"><title>小搭速读 · 黔通数搭</title><link rel="icon" href="./assets/favicon.svg"><link rel="stylesheet" href="./assets/style.css"></head>\n<body><div id="root"><noscript>请启用 JavaScript 阅读小搭速读。</noscript></div><script id="edition" type="application/json">'+payload+'</script><script defer src="./assets/app.js"></script></body></html>\n'
+  return '<!doctype html>\n<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><meta name="description" content="每天速读 AI 交通和人工智能领域的新进展，查看原文与团队讨论问题。"><title>小搭速读 · 黔通数搭</title><link rel="icon" href="./assets/favicon.svg"><link rel="stylesheet" href="./assets/style.css?v=3"></head>\n<body><div id="root"><noscript>请启用 JavaScript 阅读小搭速读。</noscript></div><script id="edition" type="application/json">'+payload+'</script><script defer src="./assets/app.js?v=3"></script></body></html>\n'
 }
 const previous=await read(join(dir,'latest.json')).catch(()=>null)
-let current
+let current,archives=[]
 if(args[0]==='--import'){
   const batch=await Promise.all(args.slice(1).map(read))
   if(!batch.length)throw Error('No files provided')
   batch.sort((a,b)=>a.checked-b.checked)
   current=batch.at(-1)
   if(previous&&previous.checked>current.checked)throw Error('Refusing to overwrite a newer edition')
-  for(const e of batch.slice(0,-1))await atomic(join(dir,day(e.checked)+'.json'),JSON.stringify(e))
+  archives=batch.slice(0,-1)
 }else{
   try{
     if(args[0]==='--feeds-only')throw Error('Feeds only')
@@ -89,6 +89,12 @@ if(args[0]==='--import'){
   }
 }
 if(previous&&current.checked<previous.checked)throw Error('A newer edition is already published')
+let photos
+try{
+  photos=await import('./images.mjs')
+  await photos.illustrate([current,...archives],dir)
+}catch(err){console.warn('Using local artwork:',err.message)}
+for(const e of archives)await atomic(join(dir,day(e.checked)+'.json'),JSON.stringify(e))
 const issue=day(current.checked)
 await atomic(join(dir,issue+'.json'),JSON.stringify(current))
 const names=(await readdir(dir)).filter(n=>dateFile.test(n)).sort().reverse()
@@ -97,5 +103,6 @@ const latest={...current,days}
 await atomic(join(dir,'latest.json'),JSON.stringify(latest))
 await atomic(join(root,'index.html'),html(latest))
 for(const name of names)if(!days.includes(name.slice(0,10)))await unlink(join(dir,name))
+if(photos)await photos.prune(dir,days).catch(()=>{})
 console.log(issue,current.items.length+' reports',current.sources.length+' sources',days.length+' editions')
 
