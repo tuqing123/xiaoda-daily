@@ -18,6 +18,11 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - name: Install image tools if available
+        if: ${{ hashFiles('package-lock.json') != '' }}
+        continue-on-error: true
+        timeout-minutes: 2
+        run: npm ci --no-audit --no-fund
       - run: node tools/sync.mjs
       - name: Save the latest public edition
         run: |
