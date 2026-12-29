@@ -67,7 +67,7 @@ async function fromFeeds(previous){
 }
 function html(data){
   const payload=JSON.stringify(data).replaceAll('<','\\u003c')
-  return '<!doctype html>\n<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><meta name="description" content="每天速读 AI 交通和人工智能领域的新进展，查看原文与团队讨论问题。"><title>小搭速读 · 黔通数搭</title><link rel="icon" href="./assets/favicon.svg"><link rel="stylesheet" href="./assets/style.css?v=3"></head>\n<body><div id="root"><noscript>请启用 JavaScript 阅读小搭速读。</noscript></div><script id="edition" type="application/json">'+payload+'</script><script defer src="./assets/app.js?v=3"></script></body></html>\n'
+  return '<!doctype html>\n<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><meta name="description" content="每天速读 AI 交通和人工智能领域的新进展，查看原文与团队讨论问题。"><title>小搭速读 · 黔通数搭</title><link rel="icon" href="./assets/favicon.svg"><link rel="stylesheet" href="./assets/style.css?v=4"></head>\n<body><div id="root"><noscript>请启用 JavaScript 阅读小搭速读。</noscript></div><script id="edition" type="application/json">'+payload+'</script><script defer src="./assets/app.js?v=4"></script></body></html>\n'
 }
 const previous=await read(join(dir,'latest.json')).catch(()=>null)
 let current,archives=[]
